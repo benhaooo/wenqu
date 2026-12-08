@@ -16,7 +16,7 @@
 |---|---|---|
 | `api` | `XxxApi` 接口、跨模块 DTO（`XxxDto` 或语义化 record）、领域事件 `XxxEvent` | 只依赖 `common`、JDK、校验与 OpenAPI 注解；不引用本模块其他包 |
 | `controller` | `@RestController`、`XxxRequest`、`XxxResponse` | 只做参数校验、类型转换、调用 service；`domain` 对象不直接作为接口响应 |
-| `service` | `@Service` 业务实现，实现本模块 `api` 接口 | 事务边界（`@Transactional`）只放在 service |
+| `service` | `@Service` 业务实现，实现本模块 `api` 接口；事件监听器（`@RabbitListener`）与定时任务（`@Scheduled`） | 事务边界（`@Transactional`）只放在 service；监听器只做参数转换并调用业务方法，处理必须幂等 |
 | `repository` | 基于 jOOQ `DSLContext` 的数据访问类 | 返回 `domain` 对象，jOOQ `Record` 不离开本包 |
 | `domain` | 领域对象（record / class / enum） | 不依赖 Spring、jOOQ |
 
@@ -64,6 +64,8 @@ features/<feature>/
 - 服务端数据不复制到 Zustand；Zustand 只保存客户端状态（如当前空间、Access Token、UI 状态）。
 - 渲染用户内容或 AI 回答时不使用 `dangerouslySetInnerHTML`，确需渲染 HTML 时先经过净化。
 - 样式使用 Tailwind 工具类，通用组件放 `shared/ui`（shadcn/ui）。
+- 颜色、圆角、字体只使用 `src/index.css` 中定义的设计令牌（如 `bg-primary`、`text-muted-foreground`、`border-border-subtle`），令牌取值来自 UI 原型；不在组件中新增零散的颜色值。
+- 中文使用系统字体，西文与数字使用 IBM Plex Sans，代码使用 JetBrains Mono（均为本地依赖，不请求外部字体服务）。
 
 ### 格式与检查
 
